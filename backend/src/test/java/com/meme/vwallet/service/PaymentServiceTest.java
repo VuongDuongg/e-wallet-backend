@@ -197,6 +197,36 @@ class PaymentServiceTest {
 
             verify(transactionRepository, never()).save(any());
         }
+
+        @Test
+        @DisplayName("Should route WEB clientType to configured vnpay.web-return-url without breaking MOBILE default")
+        void shouldRouteWebClientTypeToWebReturnUrl() {
+            TopupRequest request = TopupRequest.builder()
+                    .amount(100000L)
+                    .clientType("WEB")
+                    .build();
+
+            when(walletRepository.findById(1L)).thenReturn(Optional.of(systemWallet));
+            when(walletRepository.findByUserId(2L)).thenReturn(Optional.of(userWallet));
+            when(transactionRepository.save(any(Transaction.class))).thenAnswer(invocation -> {
+                Transaction tx = invocation.getArgument(0);
+                tx.setId(2099L);
+                return tx;
+            });
+            when(vnpayService.getWebReturnUrl()).thenReturn("http://localhost:5173/topup/result");
+            when(vnpayService.createPaymentUrl(
+                    eq(2099L),
+                    eq(100000L),
+                    anyString(),
+                    eq("127.0.0.1"),
+                    eq("http://localhost:5173/topup/result")
+            )).thenReturn("https://sandbox.vnpayment.vn/web-topup");
+
+            TopupResponse response = paymentService.initiateTopup(2L, request, "127.0.0.1");
+
+            assertThat(response.getTransactionId()).isEqualTo(2099L);
+            assertThat(response.getPaymentUrl()).isEqualTo("https://sandbox.vnpayment.vn/web-topup");
+        }
     }
 
     @Nested

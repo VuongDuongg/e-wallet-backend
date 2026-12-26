@@ -126,6 +126,20 @@ class PaymentControllerTest {
                             .content(objectMapper.writeValueAsString(request)))
                     .andExpect(status().isBadRequest());
         }
+
+        @Test
+        @DisplayName("Should return 400 when clientType is invalid")
+        void shouldReturn400WhenClientTypeInvalid() throws Exception {
+            TopupRequest request = TopupRequest.builder()
+                    .amount(100000L)
+                    .clientType("DESKTOP")
+                    .build();
+
+            mockMvc.perform(post("/api/v1/payments/topup")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(request)))
+                    .andExpect(status().isBadRequest());
+        }
     }
 
     @Nested

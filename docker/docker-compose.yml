@@ -64,7 +64,7 @@ services:
 
   backend:
     build:
-      context: ../ewallet-backend
+      context: ../backend
       dockerfile: Dockerfile
     container_name: vwallet-backend
     restart: unless-stopped
@@ -90,6 +90,7 @@ services:
       VNPAY_TMN_CODE: ${VNPAY_TMN_CODE:-VWALLET1}
       VNPAY_HASH_SECRET: ${VNPAY_HASH_SECRET:-SECRETKEY1234567890123456789012}
       VNPAY_RETURN_URL: ${VNPAY_RETURN_URL:-http://localhost:8080/api/v1/payments/vnpay-return}
+      VNPAY_WEB_RETURN_URL: ${VNPAY_WEB_RETURN_URL:-http://localhost:5173/topup/result}
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:3000,http://localhost:5173,http://localhost:8080}
       SWAGGER_ENABLED: ${SWAGGER_ENABLED:-true}
 

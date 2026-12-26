@@ -122,6 +122,23 @@ class VnpayServiceTest {
         }
 
         @Test
+        @DisplayName("Should sign callback params consistently with verifySignature")
+        void shouldSignCallbackParamsConsistently() {
+            Map<String, String> raw = Map.of(
+                    "vnp_TmnCode", TEST_TMN_CODE,
+                    "vnp_TxnRef", "2099",
+                    "vnp_Amount", "10000000",
+                    "vnp_ResponseCode", "00",
+                    "vnp_OrderInfo", "Dev simulate IPN"
+            );
+
+            Map<String, String> signed = vnpayService.signCallbackParams(raw);
+
+            assertThat(signed.get("vnp_SecureHash")).isNotBlank().hasSize(128);
+            assertThat(vnpayService.verifySignature(signed)).isTrue();
+        }
+
+        @Test
         @DisplayName("Should throw IllegalArgumentException when amount multiplied by 100 overflows long")
         void shouldThrowWhenAmountOverflowsLong() {
             assertThatThrownBy(() -> vnpayService.createPaymentUrl(123L, Long.MAX_VALUE / 10L, "Overflow test", "127.0.0.1"))

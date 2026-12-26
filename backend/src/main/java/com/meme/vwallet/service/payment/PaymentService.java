@@ -102,7 +102,16 @@ public class PaymentService {
         tx = transactionRepository.save(tx);
 
         String orderInfo = "Topup wallet transaction " + tx.getId();
-        String paymentUrl = vnpayService.createPaymentUrl(tx.getId(), request.getAmount(), orderInfo, clientIp);
+        String paymentUrl;
+        if ("WEB".equals(request.getClientType())) {
+            String webReturnUrl = vnpayService.getWebReturnUrl();
+            if (webReturnUrl == null || webReturnUrl.isBlank()) {
+                throw new IllegalStateException("Chưa cấu hình URL điều hướng VNPay cho phiên bản Web");
+            }
+            paymentUrl = vnpayService.createPaymentUrl(tx.getId(), request.getAmount(), orderInfo, clientIp, webReturnUrl);
+        } else {
+            paymentUrl = vnpayService.createPaymentUrl(tx.getId(), request.getAmount(), orderInfo, clientIp);
+        }
 
         return TopupResponse.builder()
                 .transactionId(tx.getId())
