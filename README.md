@@ -51,35 +51,34 @@ Hệ thống backend lõi Ví điện tử (**VWallet Core Backend Engine**) xâ
 ## 2. Cấu trúc thư mục
 
 ```text
-e-wallet-project/
+e-wallet-backend/
 ├── .github/workflows/ci.yml           # CI: Validate Compose, mvnw verify (Testcontainers), Docker build
 ├── docker/
 │   ├── docker-compose.yml             # MySQL 8, Redis 7, Kafka 3.9 (healthchecks) + Backend container
 │   └── .env.example                   # Mẫu biến môi trường cho Docker / Production
 ├── docs/superpowers/                  # Đặc tả kiến trúc & kế hoạch các pha phát triển
-├── ewallet-backend/
-│   ├── Dockerfile                     # Multi-stage build Java 25, non-root user, HEALTHCHECK
-│   ├── pom.xml                        # Spring Boot 4.1.2, Flyway 12.4, Actuator, Testcontainers 2.0
-│   └── src/
-│       ├── main/java/com/meme/vwallet/
-│       │   ├── config/                # SecurityBeansConfig, RequestCorrelationFilter, ProductionSecurityValidator, SchedulingConfig, OpenApiConfig, RedisConfig, AsyncConfig
-│       │   ├── controller/            # Auth, User, Wallet, Transfer, Payment, Withdrawal, Qr, Notification
-│       │   ├── dto/                   # Request & Response DTOs kèm Bean Validation
-│       │   ├── entity/                # User, Wallet, Transaction, LedgerEntry, Withdrawal, Notification
-│       │   ├── event/                 # TransactionCompletedEvent & AFTER_COMMIT Kafka Publisher
-│       │   ├── exception/             # Custom Exceptions & GlobalExceptionHandler chuẩn JSON
-│       │   ├── kafka/                 # NotificationConsumer idempotent + SSE push
-│       │   ├── repository/            # Spring Data JPA Repositories + Pessimistic Lock
-│       │   ├── security/              # JwtTokenProvider, JwtAuthenticationFilter, @CurrentUser
-│       │   └── service/               # auth, idempotency, ledger, notification, payment, qr, transaction, transfer, user, withdrawal
-│       ├── main/resources/
-│       │   ├── application.yaml       # Cấu hình mặc định (env-overridable cho dev)
-│       │   ├── application-prod.yaml  # Cấu hình siết bảo mật cho môi trường production
-│       │   └── db/
-│       │       ├── migration/         # V1__init_schema.sql, V2__seed_system_wallet.sql
-│       │       └── seed/              # V3__seed_demo_accounts.sql (dev/test only)
-│       └── test/                      # Unit tests, WebMvc tests, Integration & Testcontainers (*IT)
-└── ewallet-mobile/                    # Placeholder cho ứng dụng Flutter Mobile (Phase D)
+└── backend/
+    ├── Dockerfile                     # Multi-stage build Java 25, non-root user, HEALTHCHECK
+    ├── pom.xml                        # Spring Boot 4.1.2, Flyway 12.4, Actuator, Testcontainers 2.0
+    └── src/
+        ├── main/java/com/meme/vwallet/
+        │   ├── config/                # SecurityBeansConfig, RequestCorrelationFilter, ProductionSecurityValidator, SchedulingConfig, OpenApiConfig, RedisConfig, AsyncConfig
+        │   ├── controller/            # Auth, User, Wallet, Transfer, Payment, Withdrawal, Qr, Notification
+        │   ├── dto/                   # Request & Response DTOs kèm Bean Validation
+        │   ├── entity/                # User, Wallet, Transaction, LedgerEntry, Withdrawal, Notification
+        │   ├── event/                 # TransactionCompletedEvent & AFTER_COMMIT Kafka Publisher
+        │   ├── exception/             # Custom Exceptions & GlobalExceptionHandler chuẩn JSON
+        │   ├── kafka/                 # NotificationConsumer idempotent + SSE push
+        │   ├── repository/            # Spring Data JPA Repositories + Pessimistic Lock
+        │   ├── security/              # JwtTokenProvider, JwtAuthenticationFilter, @CurrentUser
+        │   └── service/               # auth, idempotency, ledger, notification, payment, qr, transaction, transfer, user, withdrawal
+        ├── main/resources/
+        │   ├── application.yaml       # Cấu hình mặc định (env-overridable cho dev)
+        │   ├── application-prod.yaml  # Cấu hình siết bảo mật cho môi trường production
+        │   └── db/
+        │       ├── migration/         # V1__init_schema.sql, V2__seed_system_wallet.sql
+        │       └── seed/              # V3__seed_demo_accounts.sql (dev/test only)
+        └── test/                      # Unit tests, WebMvc tests, Integration & Testcontainers (*IT)
 ```
 
 ---
@@ -133,7 +132,7 @@ docker compose -f docker/docker-compose.yml up -d mysql redis kafka
 
 ```bash
 docker compose -f docker/docker-compose.yml up -d mysql redis kafka
-cd ewallet-backend
+cd backend
 ./mvnw spring-boot:run
 ```
 
@@ -152,7 +151,7 @@ Tham khảo file mẫu [docker/.env.example](docker/.env.example). Khi chạy v�
 
 ## 7. Dữ liệu khởi tạo & Tài khoản thử nghiệm
 
-Khi chạy ở profile mặc định (`dev` / `test`), Flyway nạp dữ liệu mẫu từ [V2__seed_system_wallet.sql](ewallet-backend/src/main/resources/db/migration/V2__seed_system_wallet.sql) và [V3__seed_demo_accounts.sql](ewallet-backend/src/main/resources/db/seed/V3__seed_demo_accounts.sql):
+Khi chạy ở profile mặc định (`dev` / `test`), Flyway nạp dữ liệu mẫu từ [V2__seed_system_wallet.sql](backend/src/main/resources/db/migration/V2__seed_system_wallet.sql) và [V3__seed_demo_accounts.sql](backend/src/main/resources/db/seed/V3__seed_demo_accounts.sql):
 
 | ID User | Số điện thoại | Họ và tên | Số dư ban đầu | Mã PIN mặc định | Vai trò |
 | :---: | :---: | :--- | :---: | :---: | :--- |
@@ -166,14 +165,14 @@ Khi chạy ở profile mặc định (`dev` / `test`), Flyway nạp dữ liệu 
 
 ## 8. Kiểm thử & CI/CD
 
-- **Chạy Unit & In-Memory Integration Tests (399 tests, không cần Docker):**
+- **Chạy Unit & In-Memory Integration Tests (không cần Docker):**
   ```bash
-  cd ewallet-backend
+  cd backend
   ./mvnw clean test
   ```
 - **Chạy toàn bộ kèm Testcontainers Integration Tests trên MySQL 8 & Redis 7 thật (cần Docker đang chạy):**
   ```bash
-  cd ewallet-backend
+  cd backend
   ./mvnw clean verify
   ```
 - **GitHub Actions CI:** Workflow [.github/workflows/ci.yml](.github/workflows/ci.yml) tự động kiểm tra cấu hình Docker Compose, chạy `./mvnw clean verify` (cả Surefire lẫn Testcontainers Failsafe), và build Docker image trên mỗi push/PR vào `main`.
