@@ -63,7 +63,7 @@ e-wallet-backend/
     └── src/
         ├── main/java/com/meme/vwallet/
         │   ├── config/                # SecurityBeansConfig, RequestCorrelationFilter, ProductionSecurityValidator, SchedulingConfig, OpenApiConfig, RedisConfig, AsyncConfig
-        │   ├── controller/            # Auth, User, Wallet, Transfer, Payment, Withdrawal, Qr, Notification
+        │   ├── controller/            # Auth, User, Wallet, Transfer, Payment, DevPayment (non-prod), Withdrawal, Qr, Notification
         │   ├── dto/                   # Request & Response DTOs kèm Bean Validation
         │   ├── entity/                # User, Wallet, Transaction, LedgerEntry, Withdrawal, Notification
         │   ├── event/                 # TransactionCompletedEvent & AFTER_COMMIT Kafka Publisher

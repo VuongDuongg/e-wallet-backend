@@ -81,6 +81,7 @@ vnpay:
   hash-secret: "${VNPAY_HASH_SECRET:SECRETKEY1234567890123456789012}"
   pay-url: "${VNPAY_PAY_URL:https://sandbox.vnpayment.vn/paymentv2/vpcpay.html}"
   return-url: "${VNPAY_RETURN_URL:http://localhost:8080/api/v1/payments/vnpay-return}"
+  web-return-url: "${VNPAY_WEB_RETURN_URL:http://localhost:5173/topup/result}"
 
 springdoc:
   api-docs:
